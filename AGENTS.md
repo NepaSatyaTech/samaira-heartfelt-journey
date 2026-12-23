@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- The six-chapter experience lives in src/components/love, with client-safe journey rules in src/lib/journey.ts; this keeps the single landing route small and the respectful response rules testable.
+- Personalization is serialized in a shareable URL rather than stored in a browser or database; the experience needs no account or server-side persistence.
