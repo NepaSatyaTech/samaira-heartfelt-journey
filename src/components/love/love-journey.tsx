@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -7,7 +8,6 @@ import {
   Heart,
   HeartHandshake,
   Mail,
-  Music2,
   Pause,
   PenLine,
   Sparkles,
@@ -31,10 +31,11 @@ import {
 
 export function LoveJourney() {
   const [step, setStep] = useState(0);
-  const [recipient, setRecipient] = useState("Samaira Pamdey");
-  const [sender, setSender] = useState("Chaudhary Vansh");
+  const [recipient, setRecipient] = useState("");
+  const [sender, setSender] = useState("");
   const [letter, setLetter] = useState(defaultLetter);
   const [photo, setPhoto] = useState("");
+  const [nameError, setNameError] = useState(false);
   const [settings, setSettings] = useState(false);
   const [curiosity, setCuriosity] = useState("");
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -51,8 +52,8 @@ export function LoveJourney() {
   const reduced = hydrated && prefersReducedMotion;
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setRecipient(params.get("to") || "Samaira Pamdey");
-    setSender(params.get("from") || "Chaudhary Vansh");
+    setRecipient(params.get("to") || "");
+    setSender(params.get("from") || "");
     setLetter(params.get("letter") || defaultLetter);
     const image = params.get("photo") || "";
     if (image.startsWith("https://")) setPhoto(image);
@@ -61,6 +62,19 @@ export function LoveJourney() {
   }, []);
   const advance = () => {
     setStep(nextStep(step));
+  };
+  const startJourney = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const herName = recipient.trim();
+    const boyfriendName = sender.trim();
+    if (!herName || !boyfriendName) {
+      setNameError(true);
+      return;
+    }
+    setRecipient(herName);
+    setSender(boyfriendName);
+    setNameError(false);
+    setStep(1);
   };
   const toggleMusic = async () => {
     if (!audio.current) return;
@@ -134,11 +148,11 @@ export function LoveJourney() {
         </motion.span>
       ))}
       <header className="site-header">
-        <a href="/" className="wordmark" aria-label="From the heart home">
+        <a href="/" className="wordmark" aria-label="मनको कुरा — मुख्य पृष्ठ">
           <span className="brand-heart">
             <Heart size={18} />
           </span>
-          from the heart<span className="brand-period">.</span>
+          मनको कुरा<span className="brand-period">.</span>
         </a>
         <div className="header-actions">
           {hydrated && (
@@ -146,14 +160,18 @@ export function LoveJourney() {
               <button
                 className="sound-button"
                 onClick={toggleMusic}
-                aria-label={music ? "Mute music" : "Play music"}
+                aria-label={music ? "संगीत बन्द गर्नुहोस्" : "संगीत बजाउनुहोस्"}
               >
                 {music ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                <span>Music {music ? "on" : "off"}</span>
+                <span>{music ? "गीत बन्द गर्नुहोस्" : "गीत बजाउनुहोस्"}</span>
               </button>
-              <button className="personalize-button" aria-label="Make it yours" onClick={() => setSettings(true)}>
+              <button
+                className="personalize-button"
+                aria-label="नाम र पत्र बदल्नुहोस्"
+                onClick={() => setSettings(true)}
+              >
                 <PenLine size={15} />
-                <span>Make it yours</span>
+                <span>नाम र पत्र</span>
               </button>
             </>
           )}
@@ -161,16 +179,16 @@ export function LoveJourney() {
       </header>
       <main className="journey-main">
         <div className="journey-eyebrow">
-          <span /> A LITTLE JOURNEY. A LOT OF HEART. <span />
+          <span /> सानो यात्रा, मनभरि माया <span />
         </div>
-        <nav className="step-progress" aria-label="Love journey progress">
+        <nav className="step-progress" aria-label="प्रेम यात्राको प्रगति">
           {steps.map((name, i) => (
             <div
               className={`step-item ${i === step ? "current" : ""} ${i < step ? "complete" : ""}`}
               key={name}
             >
               <button
-                aria-label={`Step ${i + 1}: ${name}`}
+                aria-label={`अध्याय ${i + 1}: ${name}`}
                 aria-current={i === step ? "step" : undefined}
                 disabled={i > step}
                 onClick={() => {
@@ -185,7 +203,7 @@ export function LoveJourney() {
           ))}
         </nav>
         <div className="step-caption">
-          CHAPTER {String(step + 1).padStart(2, "0")} <span> / </span> 06
+          अध्याय {String(step + 1).padStart(2, "0")} <span> / </span> ०६
         </div>
         <AnimatePresence mode="wait">
           <motion.section
@@ -205,34 +223,64 @@ export function LoveJourney() {
             {step === 0 && (
               <>
                 <div className="tiny-label">
-                  <Mail size={13} /> A LETTER, JUST FOR YOU
+                  <Mail size={13} /> तिम्रो लागि एउटा चिठी
                 </div>
                 <div className="envelope-art">
-                  <img
-                    src={envelope.url}
-                    alt="An ivory love letter sealed with a heart, beside a blush rose"
-                    fetchPriority="high"
-                  />
-                  <span className="envelope-tag">for {recipient.split(" ")[0]} ♡</span>
+                  <img src={envelope.url} alt="गुलाबसँगै राखिएको प्रेमपत्र" fetchPriority="high" />
+                  <span className="envelope-tag">
+                    {recipient ? `${recipient.split(" ")[0]} का लागि` : "तिम्रो लागि"} ♡
+                  </span>
                 </div>
                 <h1>
-                  Hey, <em>Someone Special!</em>
+                  एउटा सानो <em>प्रेमकथा</em>
                 </h1>
-                <div className="name-dedication">
-                  Yes, you, {recipient}. <Heart size={13} />
-                </div>
                 <p className="story-copy">
-                  I have something special prepared for you.
+                  तिम्रो लागि मनबाट तयार पारेको एउटा सानो सरप्राइज छ।
                   <br />
-                  It’s not just a website; it’s a little journey from my heart.
+                  सुरु गर्न तिमी र तिम्रो प्रेमीको नाम लेख।
                 </p>
-                <p className="ready-line">Are you ready?</p>
-                <button className="primary-button" onClick={advance}>
-                  Let’s Begin <Heart size={16} fill="currentColor" />
-                  <ArrowRight size={17} />
-                </button>
+                <form className="name-entry" onSubmit={startJourney}>
+                  <label className="form-label">
+                    तिम्रो नाम
+                    <input
+                      autoComplete="name"
+                      required
+                      maxLength={80}
+                      value={recipient}
+                      placeholder="जस्तै: समाइरा"
+                      aria-invalid={nameError && !recipient.trim()}
+                      onChange={(event) => {
+                        setRecipient(event.target.value);
+                        setNameError(false);
+                      }}
+                    />
+                  </label>
+                  <label className="form-label">
+                    तिम्रो प्रेमीको नाम
+                    <input
+                      required
+                      maxLength={80}
+                      value={sender}
+                      placeholder="उसको नाम लेख"
+                      aria-invalid={nameError && !sender.trim()}
+                      onChange={(event) => {
+                        setSender(event.target.value);
+                        setNameError(false);
+                      }}
+                    />
+                  </label>
+                  {nameError && (
+                    <p className="name-error" role="alert">
+                      कृपया दुवै नाम लेख।
+                    </p>
+                  )}
+                  <button className="primary-button" type="submit">
+                    नाम राखेर सुरु गरौँ <Heart size={16} fill="currentColor" />
+                    <ArrowRight size={17} />
+                  </button>
+                </form>
                 <div className="card-note">
-                  <Sparkles size={12} /> A few little moments. Just you and me.
+                  <Sparkles size={12} /> तिमीहरूका लागि, मनैदेखि।
                 </div>
               </>
             )}
@@ -241,26 +289,26 @@ export function LoveJourney() {
                 <div className="chapter-icon">
                   <Flower2 />
                 </div>
-                <div className="tiny-label">SOME THINGS ARE MEANT TO BE</div>
+                <div className="tiny-label">मनका कुरा बुझ्ने सानो जिज्ञासा</div>
                 <h1>
-                  A little <em>curiosity.</em>
+                  एउटा सानो <em>जिज्ञासा।</em>
                 </h1>
-                <p className="story-copy">Before we continue, I want to ask you something…</p>
+                <p className="story-copy">अघि बढ्नुअघि एउटा कुरा सोधूँ है…</p>
                 <h2 className="question-text">
-                  Do you believe that some people enter our lives for a special reason?
+                  के तिमीलाई लाग्छ, केही मानिस हाम्रो जीवनमा विशेष कारणले आउँछन्?
                 </h2>
                 <div className="answer-buttons">
                   <button
                     className={`primary-button ${curiosity === "yes" ? "selected" : ""}`}
                     onClick={() => setCuriosity("yes")}
                   >
-                    Yes, I do <Heart size={16} />
+                    हो, लाग्छ <Heart size={16} />
                   </button>
                   <button
                     className={`secondary-button ${curiosity === "maybe" ? "selected" : ""}`}
                     onClick={() => setCuriosity("maybe")}
                   >
-                    Maybe… <Sparkles size={16} />
+                    सायद… <Sparkles size={16} />
                   </button>
                 </div>
                 {curiosity && (
@@ -281,26 +329,25 @@ export function LoveJourney() {
                 <div className="chapter-icon">
                   <Sparkles />
                 </div>
-                <div className="tiny-label">THE LITTLE THINGS ABOUT YOU</div>
+                <div className="tiny-label">तिम्रा साना कुराहरू</div>
                 <h1>
-                  You are <em>special.</em>
+                  तिमी मेरो लागि <em>विशेष छौ।</em>
                 </h1>
                 <div className="romantic-copy">
-                  <p>Sometimes, a simple conversation can make an ordinary day beautiful.</p>
-                  <p>Sometimes, someone’s smile can make you smile without even knowing why.</p>
+                  <p>कहिलेकाहीँ, एउटा सामान्य कुराकानीले दिनलाई सुन्दर बनाउँछ।</p>
+                  <p>कहिलेकाहीँ, कसैको मुस्कान देखेर आफू पनि थाहै नपाई मुस्कुराइन्छ।</p>
                   <p className="highlight-copy">
-                    And sometimes, one person becomes a beautiful thought in your mind.
+                    अनि कहिलेकाहीँ, एउटा मान्छे मनको सबैभन्दा प्यारो विचार बन्छ।
                   </p>
                 </div>
                 {photo ? (
                   <figure className="memory-photo">
-                    <img src={photo} alt="A special memory of us" onError={() => setPhoto("")} />
-                    <figcaption>A little moment, a beautiful memory.</figcaption>
+                    <img src={photo} alt="हाम्रो एउटा प्यारो सम्झना" onError={() => setPhoto("")} />
+                    <figcaption>सानो पल, सुन्दर सम्झना।</figcaption>
                   </figure>
                 ) : (
                   <div className="memory-note">
-                    <Heart size={15} /> You’re one of my favorite thoughts,{" "}
-                    {recipient.split(" ")[0]}.
+                    <Heart size={15} /> {recipient.split(" ")[0]} मेरो मनको प्यारो विचार हौ।
                   </div>
                 )}
                 <Navigation back={() => setStep(1)} next={advance} />
@@ -311,11 +358,11 @@ export function LoveJourney() {
                 <div className="chapter-icon">
                   <HeartHandshake />
                 </div>
-                <div className="tiny-label">NO PERFECT ANSWERS. JUST YOURS.</div>
+                <div className="tiny-label">सही वा गलत जवाफ छैन—मनको जवाफ मात्रै।</div>
                 <h1>
-                  A little about <em>us.</em>
+                  हाम्रो <em>कुरा।</em>
                 </h1>
-                <p className="story-copy">A few things I’ve been wondering. Be yourself.</p>
+                <p className="story-copy">केही कुरा मनमा आएको थियो। सहज भएर जवाफ देऊ।</p>
                 <div className="questions-list">
                   {questions.map((q, i) => (
                     <div className="question-row" key={q}>
@@ -328,11 +375,11 @@ export function LoveJourney() {
                           <button
                             key={a}
                             className={`small-answer ${answers[i] === a ? "selected" : ""}`}
-                            aria-label={`${a === "yes" ? "Yes" : "Maybe"}: ${q}`}
+                            aria-label={`${a === "yes" ? "हो" : "सायद"}: ${q}`}
                             aria-pressed={answers[i] === a}
                             onClick={() => setAnswers((prev) => ({ ...prev, [i]: a }))}
                           >
-                            {a === "yes" ? "Yes ♡" : "Maybe"}
+                            {a === "yes" ? "हो ♡" : "सायद"}
                             {answers[i] === a && <Check size={12} />}
                           </button>
                         ))}
@@ -341,7 +388,7 @@ export function LoveJourney() {
                   ))}
                 </div>
                 <p className="gentle-note">
-                  There’s no rush, and no wrong answer. You can skip any question.
+                  हतार छैन, गलत जवाफ भन्ने हुँदैन। कुनै प्रश्न छोड्न मन लागे छोड्न सक्छौ।
                 </p>
                 <Navigation back={() => setStep(2)} next={advance} />
               </>
@@ -349,16 +396,16 @@ export function LoveJourney() {
             {step === 4 && (
               <>
                 <div className="tiny-label">
-                  <Mail size={14} /> SOMETHING I WANTED TO SAY
+                  <Mail size={14} /> मनमा भएको एउटा कुरा
                 </div>
                 <h1>
-                  From my <em>heart.</em>
+                  मनको <em>कुरा।</em>
                 </h1>
                 {!letterOpen ? (
                   <div className="closed-letter">
-                    <img src={envelope.url} alt="A letter waiting to be opened" />
+                    <img src={envelope.url} alt="खोल्न बाँकी एउटा प्रेमपत्र" />
                     <button className="primary-button" onClick={() => setLetterOpen(true)}>
-                      Open my letter <Mail size={16} />
+                      मेरो चिठी खोल <Mail size={16} />
                     </button>
                   </div>
                 ) : (
@@ -367,21 +414,21 @@ export function LoveJourney() {
                     initial={{ opacity: 0, rotateX: reduced ? 0 : -15 }}
                     animate={{ opacity: 1, rotateX: 0 }}
                   >
-                    <div className="letter-salutation">Dear {recipient},</div>
+                    <div className="letter-salutation">प्रिय {recipient},</div>
                     <p
                       className={effects && !reduced ? "letter-text typing-reveal" : "letter-text"}
                     >
                       {letter}
                     </p>
                     <div className="letter-signature">
-                      With all my heart,
+                      धेरै मायासहित,
                       <br />
                       <span>{sender}</span>
                       <Heart size={18} />
                     </div>
                   </motion.article>
                 )}
-                <Navigation back={() => setStep(3)} next={advance} nextLabel="One last thing" />
+                <Navigation back={() => setStep(3)} next={advance} nextLabel="अब एउटा अन्तिम कुरा" />
               </>
             )}
             {step === 5 && !outcome && (
@@ -389,32 +436,29 @@ export function LoveJourney() {
                 <div className="rose-bloom" aria-hidden="true">
                   🌹
                 </div>
-                <div className="tiny-label">ONE QUESTION. FROM THE HEART.</div>
+                <div className="tiny-label">एउटा प्रश्न, मनैदेखि</div>
                 <h1>
-                  {recipient.split(" ")[0]}, <em>will you…</em>
+                  {recipient.split(" ")[0]}, <em>के तिमी…</em>
                 </h1>
                 <h2 className="proposal-question">
-                  give me a chance to make
-                  <br className="desktop-break" /> beautiful memories with you?
+                  मलाई तिमीलाई अझ राम्रोसँग चिन्न र सँगै सुन्दर सम्झनाहरू बनाउन एउटा मौका दिन्छौ?
                 </h2>
                 <p className="story-copy">
-                  Not a perfect story. Just something real.
+                  कुनै परिपूर्ण कथा होइन। बस, साँचो भावना।
                   <br />
-                  One conversation, one laugh, one little moment at a time.
+                  एक कुराकानी, एउटा हाँसो, एउटा सुन्दर पलबाट।
                 </p>
                 <div className="proposal-buttons">
                   <button className="primary-button" onClick={() => setOutcome("yes")}>
-                    YES! <Heart size={17} fill="currentColor" />
+                    हो, अवश्य <Heart size={17} fill="currentColor" />
                   </button>
                   <button className="secondary-button" onClick={() => setOutcome("more")}>
-                    I’d like to know you more <HeartHandshake size={17} />
+                    म अझै तिमीलाई चिन्न चाहन्छु <HeartHandshake size={17} />
                   </button>
                 </div>
-                <p className="gentle-note">
-                  Whatever you feel, your answer will always be respected.
-                </p>
+                <p className="gentle-note">तिमीलाई जे लाग्छ, तिम्रो जवाफ र भावनाको सधैँ सम्मान हुनेछ।</p>
                 <button className="back-only" onClick={() => setStep(4)}>
-                  <ArrowLeft size={14} /> Back
+                  <ArrowLeft size={14} /> पछाडि
                 </button>
               </>
             )}
@@ -437,17 +481,15 @@ export function LoveJourney() {
                 <div className="chapter-icon final-heart">
                   <Heart fill="currentColor" />
                 </div>
-                <div className="tiny-label">
-                  {outcome === "yes" ? "THE BEGINNING OF SOMETHING BEAUTIFUL" : "AT YOUR OWN PACE"}
-                </div>
+                <div className="tiny-label">{outcome === "yes" ? "सुन्दर सुरुवात" : "तिम्रै गतिमा"}</div>
                 <h1>
                   {outcome === "yes" ? (
                     <>
-                      You just made my day <em>special!</em>
+                      आजको दिनलाई <em>विशेष बनायौ!</em>
                     </>
                   ) : (
                     <>
-                      Good things <em>take time.</em>
+                      सुन्दर कुरा <em>समयसँगै फुल्छ।</em>
                     </>
                   )}
                 </h1>
@@ -457,7 +499,7 @@ export function LoveJourney() {
                 <div className="final-dedication">
                   {recipient} <Heart size={18} /> {sender}
                 </div>
-                <p className="gentle-note">A little letter. A very genuine feeling.</p>
+                <p className="gentle-note">एउटा सानो चिठी, मनैदेखिको साँचो भावना।</p>
                 <div className="answer-buttons">
                   <button
                     className="secondary-button"
@@ -467,10 +509,10 @@ export function LoveJourney() {
                       setLetterOpen(true);
                     }}
                   >
-                    Read my letter <Mail size={15} />
+                    मेरो चिठी पढ <Mail size={15} />
                   </button>
                   <button className="text-button" onClick={() => setOutcome(null)}>
-                    Back to the question
+                    प्रश्नमा फर्क
                   </button>
                 </div>
               </>
@@ -483,38 +525,37 @@ export function LoveJourney() {
           <span className="little-line" />
         </div>
         <p className="journey-footnote">
-          Some stories begin with a hello.
+          केही कथा एउटा नमस्कारबाट सुरु हुन्छन्।
           <br />
-          <span>Ours begins with a little courage.</span>
+          <span>हाम्रो कथा भने मनको सानो साहसबाट सुरु हुन्छ।</span>
         </p>
       </main>
       <footer className="site-footer">
         <span>
-          Made with a little courage & a lot of <Heart size={11} fill="currentColor" />
+          सानो साहस र धेरै <Heart size={11} fill="currentColor" /> मायासहित
         </span>
-        <span>Just for you. Always genuine.</span>
+        <span>तिम्रो लागि, मनैदेखि।</span>
         <button onClick={() => setEffects(!effects)} className="effects-button">
           {effects ? <Pause size={11} /> : <Sparkles size={11} />}
-          {effects ? "Pause effects" : "Play effects"}
+          {effects ? "दृश्य प्रभाव रोक्नुहोस्" : "दृश्य प्रभाव चलाउनुहोस्"}
         </button>
       </footer>
       {musicError && (
         <p className="music-error" role="status">
-          Music couldn’t play. Tap the music button to try again.
+          गीत बजेन। फेरि प्रयास गर्न संगीत बटन थिच।
         </p>
       )}
       <audio ref={audio} src={soundtrack.url} loop preload="none" />
       <Dialog open={settings} onOpenChange={setSettings}>
         <DialogContent className="personalize-dialog">
           <DialogTitle className="dialog-title">
-            Make it <em>yours.</em>
+            यसलाई <em>आफ्नो बनाऊ।</em>
           </DialogTitle>
           <DialogDescription>
-            A few personal touches for your little love story. Changes apply to this visit; copy the
-            link to keep and share them.
+            आफ्नो प्रेमकथालाई अझ व्यक्तिगत बनाऊ। नाम र चिठी राखेर लिङ्क प्रतिलिपि गरी उसलाई पठाउन सक्छौ।
           </DialogDescription>
           <label className="form-label">
-            Her name
+            तिम्रो नाम
             <input
               value={recipient}
               onChange={(e) => {
@@ -525,7 +566,7 @@ export function LoveJourney() {
             />
           </label>
           <label className="form-label">
-            Your name
+            तिम्रो प्रेमीको नाम
             <input
               value={sender}
               onChange={(e) => {
@@ -536,7 +577,7 @@ export function LoveJourney() {
             />
           </label>
           <label className="form-label">
-            Your love letter
+            तिम्रो प्रेमपत्र
             <textarea
               rows={5}
               value={letter}
@@ -549,7 +590,7 @@ export function LoveJourney() {
           </label>
           <label className="form-label">
             <span>
-              <ImagePlus size={14} /> Personal photo link (optional)
+              <ImagePlus size={14} /> तस्बिरको लिङ्क (ऐच्छिक)
             </span>
             <input
               type="url"
@@ -562,15 +603,14 @@ export function LoveJourney() {
             />
           </label>
           <p className="gentle-note">
-            Use a photo link you’re comfortable sharing. The letter and names are included in your
-            copied link.
+            सेयर गर्न सहज लाग्ने तस्बिर मात्र राख। प्रतिलिपि गरिएको लिङ्कमा नाम र चिठी समावेश हुन्छन्।
           </p>
           <button className="primary-button" onClick={copyLink}>
             <Copy size={15} />
-            {copied ? "Link copied!" : "Copy personalized link"}
+            {copied ? "लिङ्क प्रतिलिपि भयो!" : "व्यक्तिगत लिङ्क प्रतिलिपि गर"}
           </button>
           <button className="secondary-button" onClick={() => setSettings(false)}>
-            Done <Check size={15} />
+            भयो <Check size={15} />
           </button>
         </DialogContent>
       </Dialog>
@@ -580,7 +620,7 @@ export function LoveJourney() {
 function Navigation({
   back,
   next,
-  nextLabel = "Continue",
+  nextLabel = "अर्को अध्याय",
 }: {
   back: () => void;
   next: () => void;
@@ -589,7 +629,7 @@ function Navigation({
   return (
     <div className="card-navigation">
       <button className="back-only" onClick={back}>
-        <ArrowLeft size={15} /> Back
+        <ArrowLeft size={15} /> पछाडि
       </button>
       <button className="primary-button" onClick={next}>
         {nextLabel}

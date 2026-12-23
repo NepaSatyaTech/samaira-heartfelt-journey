@@ -4,16 +4,15 @@ import envelope from "@/assets/love-envelope.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "From the Heart — A Little Journey, Just for You" },
+      { title: "मनको कुरा — तिम्रो लागि एउटा सानो प्रेमकथा" },
       {
         name: "description",
-        content:
-          "Six little chapters, one genuine feeling. A personal journey of smiles, sweet memories and a question from the heart.",
+        content: "छ वटा साना अध्याय, मनैदेखिको एउटा भावना—तिम्रो लागि तयार गरिएको प्रेमयात्रा।",
       },
-      { property: "og:title", content: "From the Heart — A Little Journey, Just for You" },
+      { property: "og:title", content: "मनको कुरा — तिम्रो लागि एउटा सानो प्रेमकथा" },
       {
         property: "og:description",
-        content: "A special invitation, a little courage, and something beautiful waiting for you.",
+        content: "मनको सानो साहस र तिम्रो लागि पर्खिरहेको सुन्दर कुरा।",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

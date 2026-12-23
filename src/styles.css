@@ -3,8 +3,8 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
-  --font-sans: "DM Sans", sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Noto Sans Devanagari", "DM Sans", sans-serif;
+  --font-serif: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -139,9 +139,9 @@ a:focus-visible {
 }
 .journey-eyebrow {
   color: var(--muted-foreground);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 3px;
+  letter-spacing: 0.2px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -192,8 +192,8 @@ a:focus-visible {
   background: var(--primary);
 }
 .step-caption {
-  font-size: 9px;
-  letter-spacing: 2.5px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
   color: var(--primary);
   margin-bottom: 27px;
 }
@@ -243,10 +243,10 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--primary);
-  letter-spacing: 2.3px;
+  letter-spacing: 0.2px;
 }
 .envelope-art {
   height: 266px;
@@ -287,7 +287,28 @@ h1 em,
 }
 .invitation-card h1 {
   margin-top: 3px;
-  font-size: 43px;
+  font-size: 39px;
+}
+.invitation-card .envelope-art {
+  height: 190px;
+}
+.invitation-card .story-copy {
+  margin: 14px auto;
+}
+.name-entry {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 390px);
+  margin: 16px auto 0;
+  text-align: left;
+}
+.name-entry .primary-button {
+  width: 100%;
+}
+.name-error {
+  margin: 0;
+  color: #a52235;
+  font-size: 12px;
 }
 .name-dedication {
   color: var(--primary);
@@ -302,7 +323,7 @@ h1 em,
 }
 .story-copy {
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.95;
   margin: 23px auto;
   font-weight: 400;
@@ -322,7 +343,7 @@ h1 em,
   border-radius: 7px;
   padding: 15px 25px;
   border: 1px solid var(--primary);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   background: var(--primary);
   color: var(--primary-foreground);
@@ -727,7 +748,7 @@ h1 em,
 .form-label {
   display: grid;
   gap: 7px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted-foreground);
 }
 .form-label span {
@@ -798,8 +819,8 @@ h1 em,
     margin-top: 25px;
   }
   .journey-eyebrow {
-    font-size: 8px;
-    letter-spacing: 2px;
+    font-size: 9px;
+    letter-spacing: 0.1px;
     gap: 8px;
   }
   .journey-eyebrow > span {
@@ -826,6 +847,9 @@ h1 em,
     height: 219px;
     width: 270px;
   }
+  .invitation-card .envelope-art {
+    height: 155px;
+  }
   .envelope-tag {
     bottom: 20px;
     right: 5px;
@@ -839,7 +863,7 @@ h1 em,
     font-size: 33px;
   }
   .story-copy {
-    font-size: 12px;
+    font-size: 14px;
   }
   .name-dedication {
     font-size: 17px;
@@ -848,8 +872,8 @@ h1 em,
     font-size: 9px;
   }
   .tiny-label {
-    font-size: 8px;
-    letter-spacing: 1.8px;
+    font-size: 10px;
+    letter-spacing: 0.1px;
   }
   .question-text {
     font-size: 26px;

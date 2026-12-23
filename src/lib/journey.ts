@@ -1,28 +1,21 @@
-export const steps = [
-  "The invitation",
-  "A little curiosity",
-  "You are special",
-  "A little about us",
-  "From my heart",
-  "The big question",
-];
+export const steps = ["निम्तो", "जिज्ञासा", "तिमी विशेष छौ", "हाम्रो कुरा", "मनको कुरा", "एउटा प्रश्न"];
 export const questions = [
-  "Do you enjoy talking with me?",
-  "Do I ever make you smile?",
-  "Would you like to create some beautiful memories together?",
-  "Do you believe beautiful relationships start with friendship?",
+  "मसँग कुरा गर्दा तिमीलाई रमाइलो लाग्छ?",
+  "के मेरो कुनै कुराले तिमीलाई मुस्कुराउन मद्दत गर्छ?",
+  "के तिमी हामी सँगै केही सुन्दर सम्झनाहरू बनाउन चाहन्छौ?",
+  "के सुन्दर सम्बन्ध मित्रताबाट सुरु हुन्छ भन्ने तिमीलाई लाग्छ?",
 ];
 export const defaultLetter =
-  "I don't know the perfect words to explain everything I feel, but I know that talking to you makes me happy.\n\nI don't want to rush anything or make you uncomfortable. I just want to tell you that you're someone I'd genuinely love to know more deeply.\n\nYour happiness matters to me.";
+  "मलाई आफ्ना सबै भावना ठ्याक्कै शब्दमा भन्न आउँदैन, तर तिमीसँग कुरा गर्दा मन खुसी हुन्छ।\n\nम कुनै हतार गर्न वा तिमीलाई असहज बनाउन चाहन्नँ। बस, तिमीलाई अझ राम्रोसँग चिन्न मन छ भनेर मनैदेखि भन्न चाहन्छु।\n\nतिम्रो खुसी मेरो लागि महत्त्वपूर्ण छ।";
 export function answerMessage(answer: string) {
   return answer === "yes"
-    ? "That makes me smile. Some little things really do mean so much."
-    : "That’s absolutely okay. The best things can unfold in their own time.";
+    ? "तिम्रो यो जवाफले मेरो मन मुस्कुरायो। साना कुराले पनि मन धेरै खुसी बनाउँछन्।"
+    : "त्यो पनि पूर्ण रूपमा ठीक छ। सबै सुन्दर कुरा आफ्नै समयमा फुल्छन्।";
 }
 export function outcomeMessage(answer: "yes" | "more") {
   return answer === "yes"
-    ? "Let's start our beautiful journey, one smile at a time."
-    : "That's absolutely okay. I respect your feelings. Let's take our time and enjoy getting to know each other. 😊";
+    ? "यदि तिमी पनि चाहन्छौ भने, हामी एक मुस्कानबाट हाम्रो सुन्दर यात्रा सुरु गरौँ।"
+    : "त्यो बिल्कुल ठीक छ। तिम्रो भावनाको म सम्मान गर्छु। कुनै हतार छैन—आफ्नो समयमा एकअर्कालाई चिनौँ। 😊";
 }
 export function nextStep(step: number) {
   return Math.min(5, Math.max(0, step + 1));
