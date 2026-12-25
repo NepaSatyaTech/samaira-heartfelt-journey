@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import envelope from "@/assets/love-envelope.asset.json";
+import heartArtwork from "@/assets/rose-glass-heart.asset.json";
 import soundtrack from "@/assets/heartfelt-piano.asset.json";
 import {
   answerMessage,
@@ -225,8 +226,8 @@ export function LoveJourney() {
                 <div className="tiny-label">
                   <Mail size={13} /> तिम्रो लागि एउटा चिठी
                 </div>
-                <div className="envelope-art">
-                  <img src={envelope.url} alt="गुलाबसँगै राखिएको प्रेमपत्र" fetchPriority="high" />
+                <div className="heart-art invitation-heart">
+                  <img src={heartArtwork.url} alt="गुलाब र रेशमी रिबनसँगै चम्किएको गुलाबी मुटु" width={1024} height={1024} fetchPriority="high" />
                   <span className="envelope-tag">
                     {recipient ? `${recipient.split(" ")[0]} का लागि` : "तिम्रो लागि"} ♡
                   </span>
@@ -346,8 +347,14 @@ export function LoveJourney() {
                     <figcaption>सानो पल, सुन्दर सम्झना।</figcaption>
                   </figure>
                 ) : (
-                  <div className="memory-note">
+                  <div>
+                    <figure className="romantic-keepsake">
+                      <img src={heartArtwork.url} alt="गुलाबबीचको चम्किलो मुटु" width={1024} height={1024} loading="lazy" />
+                      <figcaption>मनको सबैभन्दा प्यारो ठाउँमा, तिमी। ♡</figcaption>
+                    </figure>
+                    <div className="memory-note">
                     <Heart size={15} /> {recipient.split(" ")[0]} मेरो मनको प्यारो विचार हौ।
+                    </div>
                   </div>
                 )}
                 <Navigation back={() => setStep(1)} next={advance} />
@@ -433,8 +440,8 @@ export function LoveJourney() {
             )}
             {step === 5 && !outcome && (
               <>
-                <div className="rose-bloom" aria-hidden="true">
-                  🌹
+                <div className="heart-art proposal-heart">
+                  <img src={heartArtwork.url} alt="मनैदेखिको मायाको प्रतीक, गुलाबसँगै एउटा मुटु" width={1024} height={1024} loading="lazy" />
                 </div>
                 <div className="tiny-label">एउटा प्रश्न, मनैदेखि</div>
                 <h1>
