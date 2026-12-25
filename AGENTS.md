@@ -32,3 +32,4 @@ use the editor.
 ## Project architecture
 - The six-chapter experience lives in src/components/love, with client-safe journey rules in src/lib/journey.ts; this keeps the single landing route small and the respectful response rules testable.
 - Personalization is serialized in a shareable URL rather than stored in a browser or database; the experience needs no account or server-side persistence.
+- AI letter drafting uses the Gateway SDK in a server function, with validated personal context and explicit preview acceptance; this protects credentials and preserves the existing letter until approval.

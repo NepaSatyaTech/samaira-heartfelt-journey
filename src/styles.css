@@ -839,6 +839,15 @@ h1 em,
 .personalize-dialog .gentle-note {
   margin: 0;
 }
+.ai-draft-preview {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--secondary);
+}
+.personalize-dialog button:disabled {
+  opacity: 0.6;
+}
 .music-error {
   position: fixed;
   bottom: 15px;

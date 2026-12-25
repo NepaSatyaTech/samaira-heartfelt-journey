@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { draftLetter } from "@/lib/draft-letter.functions";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -47,6 +50,9 @@ export function LoveJourney() {
   const [effects, setEffects] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [details, setDetails] = useState("");
+  const generateLetter = useServerFn(draftLetter);
+  const draft = useMutation({ mutationFn: generateLetter, retry: false });
   const [sparks, setSparks] = useState<{ id: number; x: number; y: number }[]>([]);
   const audio = useRef<HTMLAudioElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -408,6 +414,9 @@ export function LoveJourney() {
                 <h1>
                   मनको <em>कुरा।</em>
                 </h1>
+                <button className="secondary-button" onClick={() => setSettings(true)}>
+                  <Sparkles size={16} /> AI सँग चिठी तयार गर
+                </button>
                 {!letterOpen ? (
                   <div className="closed-letter">
                     <img src={envelope.url} alt="खोल्न बाँकी एउटा प्रेमपत्र" />
@@ -595,6 +604,28 @@ export function LoveJourney() {
               maxLength={3500}
             />
           </label>
+          <label className="form-label">
+            चिठीमा समेट्न चाहेका कुरा (ऐच्छिक)
+            <textarea rows={3} value={details} maxLength={1500}
+              placeholder="उसको मन पर्ने कुरा, तिमीलाई मन परेको बानी वा साँचो सम्झना…"
+              onChange={(event) => { setDetails(event.target.value); }} />
+          </label>
+          <p className="gentle-note">AI ले नाम, माथिको चिठी र यी विवरण प्रयोग गर्छ। मस्यौदा पढेर मात्र आफ्नो चिठीमा राख।</p>
+          <button className="secondary-button" disabled={draft.isPending || !recipient.trim() || !sender.trim()}
+            onClick={() => draft.mutate({ data: { recipient, sender, details, currentLetter: letter } })}>
+            <Sparkles size={15} /> {draft.isPending ? "चिठी तयार हुँदैछ…" : "AI मस्यौदा तयार गर"}
+          </button>
+          {draft.isPending && <p className="gentle-note" role="status">मनैदेखिको मस्यौदा तयार हुँदैछ। केही समय लाग्न सक्छ।</p>}
+          {(draft.isError || draft.data?.error) && <p className="response-message" role="alert">{draft.data?.error || "चिठी तयार भएन। तिम्रो पुरानो चिठी सुरक्षित छ।"}</p>}
+          {draft.data?.letter && <div className="ai-draft-preview">
+            <p className="tiny-label">AI मस्यौदा — पढेर आफ्नो बनाऊ</p>
+            <p className="letter-text">{draft.data.letter}</p>
+            <button className="primary-button" onClick={() => {
+              if (!draft.data?.letter) return;
+              setLetter(draft.data.letter); setCopied(false); setLetterOpen(true);
+              setStep(4); setOutcome(null); setSettings(false); draft.reset();
+            }}>यो चिठी प्रयोग गर <Check size={15} /></button>
+          </div>}
           <label className="form-label">
             <span>
               <ImagePlus size={14} /> तस्बिरको लिङ्क (ऐच्छिक)
